@@ -1,0 +1,283 @@
+QUEUE — FULL PROJECT GUIDE
+“Save Now, Decide Later”
+
+1. PROJECT OVERVIEW & PURPOSE
+What is Queue?
+Queue is a decision‑offloading application, not a bookmarking or saving app.
+
+Users already save content across many platforms (Instagram, YouTube, Twitter/X, browsers, Maps, shopping apps). The real problem is decision fatigue — when users later have time, they cannot decide what to watch, buy, or do.
+
+Queue solves this by:
+
+storing future actions, not content
+
+removing categorization at save‑time
+
+helping users decide later using modes based on time, mood, and intent
+
+Core Promise
+“Save things without thinking. When the moment comes, I’ll think for you.”
+
+2. SCOPE & PHILOSOPHY
+In Scope (V1)
+Personal usage only
+
+Share‑sheet based saving
+
+Rule‑based decision logic
+
+Quiet, calm UX
+
+Deterministic behavior (no AI guesses)
+
+Explicitly Out of Scope (V1)
+Social features
+
+Feeds or discovery
+
+External recommendations
+
+ML models
+
+User‑facing analytics
+
+Gamification (streaks, points)
+
+This is intentional. Queue must remain private, trustworthy, and low‑noise.
+
+3. HIGH‑LEVEL SYSTEM ARCHITECTURE
+Architecture Style
+Modular Monolith with Engines
+
+Single backend codebase
+
+Strict separation of concerns
+
+Feature isolation via engines
+
+Event‑driven internal communication
+
+Golden Rule
+Core depends on nothing.
+Every other engine depends on Core.
+
+4. ENGINE BREAKDOWN (DETAILED)
+4.1 CORE ENGINE (FOUNDATION)
+Responsibility:
+Persistent memory + system truth
+
+Data Models
+User
+
+id (UUID)
+created_at (timestamp)
+settings (JSON)
+SavedItem
+
+id (UUID)
+user_id (FK)
+url (string)
+title (string | nullable)
+thumbnail_url (string | nullable)
+platform (enum)
+content_type (enum: video | article | product | place | unknown)
+duration_estimate_seconds (int | nullable)
+price_estimate (number | nullable)
+location_data (JSON | nullable)
+created_at (timestamp)
+last_opened_at (timestamp | nullable)
+open_count (int)
+archived (boolean)
+Core API Endpoints
+POST /items
+Input: { url }
+Output: { item_id }
+Event: ITEM_SAVED
+POST /items/:id/open
+Output: success
+Event: ITEM_OPENED
+POST /items/:id/archive
+Output: success
+Event: ITEM_ARCHIVED
+Core emits events only. It never listens.
+
+4.2 METADATA ENGINE
+Responsibility:
+Turn raw links into usable metadata.
+
+Trigger: ITEM_SAVED
+
+Input
+item_id
+url
+Processing
+OpenGraph fetch
+
+Platform detection (YouTube, Instagram, Amazon, Maps, generic)
+
+Duration extraction (videos/articles)
+
+Content type inference
+
+Thumbnail extraction
+
+Output
+Update SavedItem fields
+
+Emit ITEM_METADATA_READY
+
+Failures are silent. Saving must never block.
+
+4.3 MODE ENGINE (DECISION ENGINE)
+Responsibility:
+Return ordered item IDs based on user intent.
+
+Stateless. Pure logic. No DB writes.
+
+Input
+getModeResults(user_id, mode_name)
+Output
+[item_id_1, item_id_2, ...]
+Modes (V1 Spec)
+I have 10 minutes
+
+filter: duration_estimate <= 600
+exclude: places
+sort: least recently opened
+limit: 5
+I’m bored
+
+filter: archived = false
+sort: random
+limit: 5
+I want to spend money
+
+filter: content_type = product OR price_estimate != null
+sort: newest
+limit: 5
+Plan something
+
+filter: content_type = place OR duration_estimate > 600
+sort: newest
+limit: 5
+4.4 LEARNING ENGINE (RULE‑BASED)
+Purpose: Improve ordering, not recommend new items.
+
+Inputs
+ITEM_OPENED events
+
+Timestamp
+
+Mode used
+
+Stored Metrics
+content_type_weights
+time_of_day_weights
+mode_usage_frequency
+Mode Engine can read weights but never modify them.
+
+4.5 NOTIFICATION ENGINE
+Purpose: Contextual nudges only.
+
+Triggers
+Cron jobs
+
+ITEM_SAVED
+
+ITEM_OPENED
+
+Rules
+Item saved but unopened after 7 days → nudge
+
+Friday evening → planning reminder
+
+Max 2 notifications/week/user
+
+4.6 ANALYTICS ENGINE (INTERNAL ONLY)
+Purpose: Measure product health, not user productivity.
+
+Metrics
+Save → open conversion
+
+Mode usage frequency
+
+Average time to decision
+
+Drop‑off points
+
+No user‑visible analytics.
+
+5. FRONTEND BEHAVIOR CONTRACT
+Home Screen
+Shows ONLY modes
+
+No saved lists
+
+No counts
+
+No guilt‑inducing copy
+
+Save Flow
+Share → Queue → “Saved. Decide later.” → auto dismiss
+Mode Results
+Max 5 items
+
+Big cards
+
+Clear effort indicators
+
+“🎲 Decide for me” option
+
+Item Tap
+Opens original app
+
+Marks item opened
+
+Optional archive/remove
+
+6. NON‑FUNCTIONAL REQUIREMENTS
+Saving must succeed even with bad network
+
+Metadata is best‑effort
+
+App must feel calm, fast, and invisible
+
+Backend must scale cheaply (mostly reads)
+
+All engines must be independently testable
+
+7. FUTURE (EXPLICITLY NOT V1)
+Recommendation Engine
+Reorders only user‑saved items
+
+No discovery
+
+No feed
+
+Collaborative Queues
+Explicit shared queues
+
+Small groups
+
+Uses same Mode Engine
+
+8. FINAL PRODUCT RULES (IMPORTANT)
+If a feature adds noise before reducing a decision → reject it
+
+Saving should require zero thinking
+
+Decisions should require minimal scrolling
+
+Frontend UX overrides backend convenience
+
+Engines must remain replaceable
+
+FINAL SUMMARY
+Queue is not a content app.
+It is a decision infrastructure.
+
+The backend remembers.
+The engines assist.
+The frontend asks the right questions.
+
+If built according to this guide, any AI or developer will fully understand the intent, scope, and implementation details of the project without additional context.

@@ -1,0 +1,203 @@
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/caveat/400.css";
+@import "@fontsource/caveat/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Soft Brutalist Pastel Palette */
+    --cream: 30 50% 97%;
+    --blush: 0 60% 95%;
+    --sage: 120 25% 92%;
+    --butter: 45 60% 94%;
+    --lavender: 270 30% 94%;
+    
+    /* Text Colors - Soft, never pure black */
+    --ink: 220 15% 20%;
+    --ink-muted: 220 10% 45%;
+    --ink-soft: 220 8% 60%;
+    
+    /* Border Colors */
+    --border-strong: 220 12% 30%;
+    --border-soft: 220 10% 75%;
+    
+    /* Action Colors - Muted, not bright */
+    --action-do: 160 35% 45%;
+    --action-skip: 35 50% 55%;
+    --action-let-go: 0 25% 55%;
+    
+    /* Semantic Tokens */
+    --background: var(--cream);
+    --foreground: var(--ink);
+    
+    --card: 0 0% 100%;
+    --card-foreground: var(--ink);
+    
+    --popover: var(--cream);
+    --popover-foreground: var(--ink);
+    
+    --primary: var(--ink);
+    --primary-foreground: var(--cream);
+    
+    --secondary: var(--sage);
+    --secondary-foreground: var(--ink);
+    
+    --muted: var(--butter);
+    --muted-foreground: var(--ink-muted);
+    
+    --accent: var(--blush);
+    --accent-foreground: var(--ink);
+    
+    --destructive: var(--action-let-go);
+    --destructive-foreground: 0 0% 100%;
+    
+    --border: var(--border-soft);
+    --input: var(--border-soft);
+    --ring: var(--ink);
+    
+    --radius: 1rem;
+    
+    /* Screen Background Rotation */
+    --screen-cream: hsl(var(--cream));
+    --screen-blush: hsl(var(--blush));
+    --screen-sage: hsl(var(--sage));
+    --screen-butter: hsl(var(--butter));
+    --screen-lavender: hsl(var(--lavender));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "DM Sans", system-ui, sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  
+  .font-display {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+  }
+  
+  .font-body {
+    font-family: "DM Sans", system-ui, sans-serif;
+  }
+  
+  .font-handwritten {
+    font-family: "Caveat", cursive;
+  }
+}
+
+/* Screen Background Utilities */
+@layer utilities {
+  .bg-screen-cream {
+    background-color: hsl(var(--cream));
+  }
+  
+  .bg-screen-blush {
+    background-color: hsl(var(--blush));
+  }
+  
+  .bg-screen-sage {
+    background-color: hsl(var(--sage));
+  }
+  
+  .bg-screen-butter {
+    background-color: hsl(var(--butter));
+  }
+  
+  .bg-screen-lavender {
+    background-color: hsl(var(--lavender));
+  }
+  
+  /* Soft Brutalist Border Utilities */
+  .border-brutalist {
+    border: 2.5px solid hsl(var(--border-strong));
+  }
+  
+  .border-brutalist-soft {
+    border: 2px solid hsl(var(--border-soft));
+  }
+  
+  /* Paper Scrap Rotation Classes */
+  .rotate-scrap-1 {
+    transform: rotate(-1.5deg);
+  }
+  
+  .rotate-scrap-2 {
+    transform: rotate(1deg);
+  }
+  
+  .rotate-scrap-3 {
+    transform: rotate(-0.8deg);
+  }
+  
+  .rotate-scrap-4 {
+    transform: rotate(2deg);
+  }
+  
+  /* Interaction States */
+  .press-effect {
+    transition: transform 0.1s ease;
+  }
+  
+  .press-effect:active {
+    transform: scale(0.97);
+  }
+  
+  /* Soft Page Transitions */
+  .page-enter {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  
+  .page-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+}
+
+/* Custom Scrollbar - Minimal */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border-soft));
+  border-radius: 3px;
+}
+
+/* Hide scrollbar on mobile for cleaner look */
+@media (max-width: 640px) {
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
